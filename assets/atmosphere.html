@@ -1,0 +1,43 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Atmospheric background</title><style>
+html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#080808 url('atmosphere-still-hd.webp') center/cover no-repeat}canvas{display:block;width:100%;height:100%}body.fallback:before{content:"";position:absolute;inset:-4%;background:url('atmosphere-still-hd.webp') center/cover no-repeat;animation:slow-flow 40s ease-in-out infinite alternate;transform-origin:center}body.fallback.paused:before{animation-play-state:paused}body.fallback canvas{display:none}@keyframes slow-flow{from{transform:scale(1) translate(-.2%,0)}to{transform:scale(1.03) translate(.5%,.2%)}}
+</style></head><body><canvas id="flow" aria-hidden="true"></canvas><script>
+(()=>{const canvas=document.getElementById('flow'),ctx=canvas.getContext('2d',{alpha:false});const TAU=Math.PI*2,period=32000;let allowed=!new URLSearchParams(location.search).has('paused'),visible=!document.hidden,raf=0,last=0,elapsed=0,viewW=0,viewH=0,dpr=1;let initialized=false;
+function syncFallback(){document.body.classList.toggle('paused',!allowed||!visible)}
+if(!ctx)document.body.classList.add('fallback');
+function strokeGradient(x0,y0,x1,y1,opacity,i){const g=ctx.createLinearGradient(x0,y0,x1,y1);const a=(.75+.25*Math.sin(i*.83+elapsed/period*TAU));g.addColorStop(0,'rgba(123,123,128,'+(opacity*.63*a)+')');g.addColorStop(.42,'rgba(136,136,140,'+(opacity*a)+')');g.addColorStop(.76,'rgba(123,123,129,'+(opacity*.72*a)+')');g.addColorStop(1,'rgba(116,116,122,'+(opacity*.46*a)+')');return g}
+function render(){
+ if(!ctx||!viewW||!viewH)return;
+ const phase=elapsed/period*TAU,cover=Math.max(viewW/1600,viewH/900);
+ ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#080808';ctx.fillRect(0,0,viewW,viewH);
+ ctx.translate(viewW/2,viewH/2);ctx.scale(cover,cover);
+ ctx.lineCap='round';ctx.lineJoin='round';
+ const cx=-232+24*Math.sin(phase),cy=54+18*Math.cos(phase);
+ for(let i=0;i<9;i++){
+  const radius=132+i*145;
+  ctx.beginPath();
+  for(let j=0;j<=192;j++){
+   const angle=j/192*TAU;
+   const r=radius*(1+.098*Math.sin(3*angle+phase+.37)+.054*Math.cos(2*angle-phase-.65)+.027*Math.sin(5*angle+phase+1.14));
+   const u=r*Math.cos(angle),v=r*Math.sin(angle);
+   const x=cx+1.19*u+.28*v+37*Math.sin(v/210+phase)+20*Math.cos(u/245-phase);
+   const y=cy+.76*v-.19*u+27*Math.sin(u/245-phase)+12*Math.sin(v/270+phase);
+   if(j===0)ctx.moveTo(x,y);else ctx.lineTo(x,y)
+  }
+  ctx.closePath();
+  // Dark charcoal shoulders keep the liquid feel, while narrow strokes remain defined at native resolution.
+  for(const [width,alpha] of [[28,.033],[15,.058],[7,.080],[2.6,.135]]){
+   ctx.lineWidth=width;
+   ctx.strokeStyle=strokeGradient(-800,-440,800,440,alpha,i);
+   ctx.stroke()
+  }
+ }
+ initialized=true
+}
+function size(){if(!ctx)return;viewW=Math.max(1,window.innerWidth);viewH=Math.max(1,window.innerHeight);dpr=Math.min(2,Math.max(1,window.devicePixelRatio||1),3840/viewW,2160/viewH);canvas.width=Math.max(1,Math.round(viewW*dpr));canvas.height=Math.max(1,Math.round(viewH*dpr));render()}
+function tick(now){raf=0;if(!allowed||!visible||!ctx)return;if(last)elapsed=(elapsed+Math.min(70,now-last))%period;last=now;render();raf=requestAnimationFrame(tick)}
+function update(){syncFallback();if(!ctx)return;if(allowed&&visible){if(!raf){last=0;raf=requestAnimationFrame(tick)}}else if(raf){cancelAnimationFrame(raf);raf=0;last=0}}
+window.addEventListener('resize',size,{passive:true});document.addEventListener('visibilitychange',()=>{visible=!document.hidden;update()});
+window.addEventListener('message',e=>{if(e.source!==parent||e.origin!==location.origin||e.data?.type!=='sg-atmosphere-motion')return;allowed=!!e.data.running;update()});
+size();update();if(parent!==window)parent.postMessage({type:'sg-atmosphere-ready'},location.origin)
+})();
+</script></body></html>
