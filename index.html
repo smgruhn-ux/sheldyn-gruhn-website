@@ -214,7 +214,7 @@ body{background:#080808;color:var(--ink)}header{background:#080808e8;border-bott
 .sg-campaign .sg-campaign-vote:hover{background:#fff;color:#000}
 .sg-campaign-clock{padding:clamp(18px,2.5vw,32px);display:flex;flex-direction:column;justify-content:center;gap:9px;background:radial-gradient(ellipse at 50% 10%,#34343880,transparent 75%),#121213}
 .sg-campaign-round{font:400 clamp(20px,2.2vw,31px)/1.15 var(--heading,'Cinzel',Georgia,serif);letter-spacing:.035em;color:#ededed}
-.sg-campaign-numbers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:8px 0 0}
+.sg-campaign-countdown-label{margin-top:8px}.sg-campaign-numbers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:0}
 .sg-campaign-unit{border:1px solid #ffffff20;border-radius:3px;padding:10px 3px 8px;text-align:center;background:#08080865;min-width:0}
 .sg-campaign-unit strong{display:block;font:400 clamp(26px,3.2vw,46px)/1.1 Georgia,serif;color:#f0efed;font-variant-numeric:tabular-nums}
 .sg-campaign-unit span{display:block;margin-top:6px;font:400 10px/1.2 'Cinzel',Georgia,serif;letter-spacing:.08em;text-transform:uppercase;color:#adadb1}
@@ -279,31 +279,31 @@ function sgCampaignTime(target,now){
  return [Math.floor(seconds/86400),Math.floor(seconds/3600)%24,Math.floor(seconds/60)%60,seconds%60].map(n=>String(n).padStart(2,'0'));
 }
 function unstoppable(){
- return '<section class="sg-campaign" id="unstoppable-project" aria-label="Unstoppable Project voting campaign"><div class="sg-campaign-poster"><figure class="sg-campaign-photo"><img src="assets/sheldyn-gruhn-portrait.webp?v=20261214" alt="Portrait of Sheldyn Gruhn" decoding="async"></figure><div class="sg-campaign-text"><span class="sg-campaign-kicker">Sheldyn Gruhn · 2026 campaign</span><h2>The Unstoppable Project</h2><p class="sg-campaign-description">Support my journey to rebuild stability, reunite my family, and continue creating. One free vote every 24 hours.</p><a class="sg-campaign-vote" href="'+sgCampaignProfile+'" target="_blank" rel="noopener noreferrer">Vote for Sheldyn</a></div></div><div class="sg-campaign-clock"><span class="sg-campaign-kicker" data-sg-clock-label>Competition countdown</span><div class="sg-campaign-round" data-sg-clock-round aria-live="polite">Top 20</div><div class="sg-campaign-numbers" aria-label="Time remaining">'+['Days','Hours','Minutes','Seconds'].map((label,i)=>'<div class="sg-campaign-unit"><strong data-sg-time="'+i+'">00</strong><span>'+label+'</span></div>').join('')+'</div><p class="sg-campaign-deadline" data-sg-clock-deadline>December 23 · 7 PM PST</p><p class="sg-campaign-note" data-sg-clock-note>Free voting is available every 24 hours.</p><details class="sg-campaign-schedule"><summary>Full voting schedule</summary><ol>'+sgCampaignSchedule.map(r=>'<li data-sg-round-index="'+r.index+'"><span>'+r.name+(r.conditional?' (conditional)':'')+'</span><time>'+r.range+'</time></li>').join('')+'</ol><p class="sg-campaign-note">The published round dates may change. Later countdown times are estimates; advancement and actual availability are determined by the official contest.</p><a class="sg-campaign-source" href="https://unstoppable-project.org/rules" target="_blank" rel="noopener noreferrer">Official competition rules</a></details></div></section>';
+ return '<section class="sg-campaign" id="unstoppable-project" aria-label="Unstoppable Project voting campaign"><div class="sg-campaign-poster"><figure class="sg-campaign-photo"><img src="assets/sheldyn-gruhn-portrait.webp?v=20261214" alt="Portrait of Sheldyn Gruhn" decoding="async"></figure><div class="sg-campaign-text"><span class="sg-campaign-kicker">Sheldyn Gruhn · 2026 campaign</span><h2>The Unstoppable Project</h2><p class="sg-campaign-description">Support my journey to rebuild stability, reunite my family, and continue creating. One free vote every 24 hours.</p><a class="sg-campaign-vote" href="'+sgCampaignProfile+'" target="_blank" rel="noopener noreferrer">Vote for Sheldyn</a></div></div><div class="sg-campaign-clock"><span class="sg-campaign-kicker" data-sg-clock-label>Voting round</span><div class="sg-campaign-round" data-sg-clock-round aria-live="polite">Top 20</div><span class="sg-campaign-kicker sg-campaign-countdown-label" data-sg-countdown-label>Voting closes in</span><div class="sg-campaign-numbers" aria-label="Time remaining">'+['Days','Hours','Minutes','Seconds'].map((label,i)=>'<div class="sg-campaign-unit"><strong data-sg-time="'+i+'">00</strong><span>'+label+'</span></div>').join('')+'</div><p class="sg-campaign-deadline" data-sg-clock-deadline>December 23 · 7 PM PST</p><p class="sg-campaign-note" data-sg-clock-note>Free voting is available every 24 hours.</p><details class="sg-campaign-schedule"><summary>Full voting schedule</summary><ol>'+sgCampaignSchedule.map(r=>'<li data-sg-round-index="'+r.index+'"><span>'+r.name+(r.conditional?' (conditional)':'')+'</span><time>'+r.range+'</time></li>').join('')+'</ol><p class="sg-campaign-note">The published round dates may change. Later countdown times are estimates; advancement and actual availability are determined by the official contest.</p><a class="sg-campaign-source" href="https://unstoppable-project.org/rules" target="_blank" rel="noopener noreferrer">Official competition rules</a></details></div></section>';
 }
 function updateUnstoppableTimer(now=Date.now()){
  const card=document.getElementById('unstoppable-project');if(!card)return;
  const state=sgCampaignState(now),r=state.round;
  const put=(selector,value)=>{const el=card.querySelector(selector);if(el&&el.textContent!==value)el.textContent=value};
  const numbers=card.querySelector('.sg-campaign-numbers');
- const show=state.type!=='finished';numbers.hidden=!show;
- let title,label,note,deadline,button;
+ const show=state.type!=='finished';numbers.hidden=!show;card.querySelector('[data-sg-countdown-label]').hidden=!show;
+ let title,label,countdownLabel,note,deadline,button;
  if(state.type==='active'){
-  title=r.name;label=r.confirmed?'Voting closes in':'Scheduled round ends in';
+  title=r.name;label=r.confirmed?'Current voting round':'Scheduled voting round';countdownLabel=r.confirmed?'Voting closes in':'Scheduled round ends in';
   const date=new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',month:'long',day:'numeric'}).format(r.endMs);
   deadline=date+(r.confirmed?' · 7 PM PST':' · estimated 7 PM PT');
   note=r.confirmed?'One free vote every 24 hours.':r.conditional?'Second-place group finalists only. Check my official profile.':'Schedule only; confirm my advancement and the exact deadline on the official profile.';
   button=r.confirmed?'Vote for Sheldyn':'View voting profile';
  }else if(show){
-  title=r.name;label=state.type==='upcoming'?'Voting opens in':'Next scheduled round';
+  title=r.name;label='Next scheduled round';countdownLabel=state.type==='upcoming'?'Voting opens in':'Scheduled round begins in';
   const date=new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',month:'long',day:'numeric'}).format(r.startMs);
   deadline=date+(r.confirmed?' · 10 AM PST':' · estimated start of day PT');
   note=r.confirmed?'One free vote every 24 hours when voting opens.':r.conditional?'Wildcard is for second-place group finalists only. Check the official profile.':'Check the official profile for advancement and confirmed opening time.';
   button='View voting profile';
  }else{
-  title='Voting schedule complete';label='Unstoppable Project';deadline='Winner announcement by March 18, 2027';note='See the official competition site for results.';button='View official profile';
+  title='Voting schedule complete';label='Unstoppable Project';countdownLabel='';deadline='Winner announcement by March 18, 2027';note='See the official competition site for results.';button='View official profile';
  }
- put('[data-sg-clock-label]',label);put('[data-sg-clock-round]',title);put('[data-sg-clock-deadline]',deadline);put('[data-sg-clock-note]',note);put('.sg-campaign-vote',button);
+ put('[data-sg-clock-label]',label);put('[data-sg-clock-round]',title);put('[data-sg-countdown-label]',countdownLabel);put('[data-sg-clock-deadline]',deadline);put('[data-sg-clock-note]',note);put('.sg-campaign-vote',button);
  if(show)sgCampaignTime(state.target,now).forEach((v,i)=>put('[data-sg-time="'+i+'"]',v));
  card.querySelectorAll('[data-sg-round-index]').forEach(el=>{if(r&&state.type==='active'&&Number(el.dataset.sgRoundIndex)===r.index)el.setAttribute('aria-current','step');else el.removeAttribute('aria-current')});
 }
