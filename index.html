@@ -349,13 +349,13 @@ function updateUnstoppableTimer(now=Date.now()){
   const date=new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',month:'long',day:'numeric'}).format(r.endMs);
   deadline=date+(r.confirmed?' · 7 PM PST':' · estimated 7 PM PT');
   note=r.confirmed?'One free vote every 24 hours.':r.conditional?'Second-place group finalists only. Check my official profile.':'Schedule only; confirm my advancement and the exact deadline on the official profile.';
-  button=r.confirmed?'Vote for Sheldyn':'View voting profile';
+  button='Vote for Sheldyn';
  }else if(show){
   title=r.name;label='Next scheduled round';countdownLabel=state.type==='upcoming'?'Voting opens in':'Scheduled round begins in';
   const date=new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',month:'long',day:'numeric'}).format(r.startMs);
   deadline=date+(r.confirmed?' · 10 AM PST':' · estimated start of day PT');
   note=r.confirmed?'One free vote every 24 hours when voting opens.':r.conditional?'Wildcard is for second-place group finalists only. Check the official profile.':'Check the official profile for advancement and confirmed opening time.';
-  button='View voting profile';
+  button='Vote for Sheldyn';
  }else{
   title='Voting schedule complete';label='Unstoppable Project';countdownLabel='';deadline='Winner announcement by March 18, 2027';note='See the official competition site for results.';button='View official profile';
  }
